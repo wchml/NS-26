@@ -323,36 +323,23 @@ legend { padding: 0; margin-bottom: 8px; }
 .footer-title { display: flex; align-items: center; gap: 9px; font-size: .94rem; font-weight: 400; }
 .footer-title svg { width: 21px; height: 21px; color: var(--pink-text); flex: 0 0 21px; }
 .footer a { font-weight: 400; text-underline-offset: 4px; color: #ff9abe; overflow-wrap: anywhere; }
-.music {
-  margin: 0 0 18px auto;
-  width: min(100%, 28rem);
-  color: #ff9abe;
-}
-.music summary {
-  display: list-item;
-  box-sizing: border-box;
-  width: fit-content;
+.sound-toggle {
+  align-self: flex-end;
   min-height: 44px;
-  margin-left: auto;
-  padding: 10px 0 10px 6px;
-  font-size: .85rem;
+  min-width: 44px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  background: transparent;
+  color: #ff9abe;
+  font-size: .79rem;
   cursor: pointer;
 }
-.music-player iframe {
-  display: block;
-  width: 100%;
-  min-height: 200px;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 12px;
-  background: #100e20;
-}
-.music-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: .82rem;
-  text-underline-offset: 4px;
+.sound-toggle:hover,
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--line);
+  background: #25172a;
 }
 
 @media (max-width: 900px) {

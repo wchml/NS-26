@@ -14,14 +14,16 @@ const fields = document.querySelector('#gift-fields');
 const submit = document.querySelector('#submit');
 const retry = document.querySelector('#retry');
 const message = document.querySelector('#form-message');
+const capacityMessage = document.querySelector('#capacity-message');
+const fallback = document.querySelector('#registration-fallback');
 const organizerLink = document.querySelector('#organizer-link');
 const googleScript = window.google?.script?.run;
 const storageKey = 'novogodnyaya-sueta';
-const seatsRefreshInterval = 45_000;
+const seatsRefreshInterval = 30_000;
 let session = readSession();
 let submitting = false;
 let refreshing = false;
-let canSubmit = false;
+let canSubmit = true;
 let lastSeatLookup = 0;
 
 function readSession() {
@@ -48,6 +50,12 @@ function announce(text = '') {
 function updateSeats(remaining) {
   seatCount.textContent = remaining + ' из 30';
   capacity.hidden = false;
+}
+
+function showCapacityMessage(text = '') {
+  capacityMessage.textContent = text;
+  capacityMessage.hidden = !text;
+  retry.hidden = !text;
 }
 
 function showPanel(panel, focus = true) {
@@ -86,7 +94,7 @@ function request(action, data = {}) {
     body: JSON.stringify(data)
   };
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 24_000);
+  const timeout = setTimeout(() => controller.abort(), action === 'status' ? 8_000 : 24_000);
   return fetch('/api/registration', {
     ...options,
     cache: 'no-store',
@@ -139,35 +147,37 @@ function accept(focus) {
   showPanel(confirmed, focus);
 }
 
-async function refresh(focus = false) {
-  if (refreshing || submitting) return;
+async function refresh(focus = false, verifyConfirmation = false) {
+  if (refreshing || submitting || (session.confirmed && !verifyConfirmation)) return;
   refreshing = true;
   lastSeatLookup = Date.now();
   retry.disabled = true;
   try {
     const result = await request('status', { id: session.id || '' });
+    if (submitting) return;
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       accept(focus);
       return;
     }
-    if (session.confirmed) return;
     if (result.code !== 'status' || !Number.isInteger(result.remaining)
       || result.remaining < 0 || result.remaining > 30) throw new Error(result.code);
-    if (!retry.hidden) announce();
-    retry.hidden = true;
+    if (session.confirmed) {
+      session = {};
+      saveSession();
+      showPanel(registration, false);
+    }
+    showCapacityMessage();
     updateSeats(result.remaining);
     canSubmit = result.remaining > 0;
     submit.disabled = !canSubmit;
     if (!canSubmit) showPanel(closed, focus);
     else if (!closed.hidden) showPanel(registration, false);
-  } catch (error) {
-    if (session.confirmed) return;
+  } catch {
+    if (submitting || session.confirmed) return;
     seatCount.textContent = '—';
-    announce(error.message === 'unconfigured'
-      ? 'Регистрация ещё не открылась.'
-      : 'Не удалось проверить свободные места. Попробуй обновить статус.');
-    retry.hidden = false;
+    showCapacityMessage('Не удалось обновить число свободных мест. Место проверим при отправке анкеты.');
+    if (!googleScript) fallback.hidden = false;
   } finally {
     retry.disabled = false;
     refreshing = false;
@@ -255,7 +265,10 @@ form.addEventListener('submit', async event => {
       throw new Error('registration unavailable');
     }
   } catch {
-    announce('Не удалось подтвердить отправку. Попробуй ещё раз: повторная отправка не создаст вторую заявку.');
+    announce(googleScript
+      ? 'Не удалось подтвердить отправку. Попробуй ещё раз.'
+      : 'Не удалось подтвердить отправку. Попробуй ещё раз или воспользуйся запасной анкетой.');
+    if (!googleScript) fallback.hidden = false;
   } finally {
     submitting = false;
     submit.disabled = !canSubmit || Boolean(session.confirmed);
@@ -269,11 +282,13 @@ function refreshVisibleSeats() {
     refresh();
   }
 }
-window.addEventListener('online', refreshVisibleSeats);
-document.addEventListener('visibilitychange', refreshVisibleSeats);
+window.addEventListener('online', () => refresh(false, true));
+window.addEventListener('pageshow', event => { if (event.persisted) refresh(false, true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false, true); });
 setInterval(refreshVisibleSeats, seatsRefreshInterval);
 updateGiftFields();
 if (session.confirmed) {
   accept(false);
 }
-refresh();
+submit.disabled = session.confirmed === true;
+refresh(false, true);

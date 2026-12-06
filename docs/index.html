@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site; media-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only dark">
@@ -10,9 +10,9 @@
   <meta name="description" content="Новогодняя суета 2026 — студенческий обмен подарками от Экономического факультета.">
   <title>Новогодняя суета 2026 — обмен подарками</title>
   <link rel="icon" type="image/svg+xml" href="./moroz.svg">
-  <link rel="stylesheet" href="./style.css?v=20261207">
-  <link rel="stylesheet" href="./landing.css?v=20261207">
-  <script src="./music.js?v=20261207" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261207b">
+  <link rel="stylesheet" href="./landing.css?v=20261207b">
+  <script src="./music.js?v=20261207b" defer></script>
 </head>
 <body class="landing">
   <div class="wallpaper" aria-hidden="true"></div>
@@ -34,7 +34,7 @@
           <p class="eyebrow">Экономический факультет представляет</p>
           <h1 id="title"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
           <p class="lede">Традиция нашего факультета. Расскажи Дедушке Морозу, что сделает твой декабрь теплее</p>
-          <a class="primary landing-cta" href="./registration/">Заполнить анкету</a>
+          <a class="primary landing-cta" href="./registration/?v=20261207b">Заполнить анкету</a>
         </div>
       </section>
     </main>
@@ -46,11 +46,8 @@
       </div>
       <a href="https://t.me/kimchik_y" target="_blank" rel="noopener noreferrer">@kimchik_y</a>
     </footer>
-    <details class="music" id="music">
-      <summary>♫ Last Christmas</summary>
-      <div class="music-player"></div>
-      <a href="https://www.youtube.com/watch?v=BqnaK-LUa1A" class="music-link" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>
-    </details>
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Фоновая музыка" aria-pressed="false" hidden>♫ Звук</button>
+    <audio id="background-audio" src="./winter-background.mp3" preload="auto" loop hidden></audio>
   </div>
 </body>
 </html>
