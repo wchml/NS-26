@@ -1,0 +1,45 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "^/api/registration$",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "dest": "https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site/api/registration"
+    },
+    {
+      "src": "^/api/registration$",
+      "methods": [
+        "POST"
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-fetch-site",
+          "value": "same-origin"
+        }
+      ],
+      "dest": "https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site/api/registration",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "origin"
+          },
+          "args": "https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site"
+        }
+      ]
+    },
+    {
+      "src": "^/api/registration$",
+      "status": 403
+    },
+    {
+      "src": "^/registration/?$",
+      "dest": "/registration.html"
+    }
+  ]
+}

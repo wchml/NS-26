@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="350" viewBox="0 0 460 350" fill="none" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="snow" d="M0-17v34M-15-8 15 8m-30 0L15-8M-5-13l5 4 5-4m-10 26 5-4 5 4m-19-16 7-1-1-6m1 20-1-6-6-1m28-6-6-1 1-6m-1 20 1-6 6-1"/>
+    <path id="bauble" d="M0-28v12m-5 0h10v5H-5zm5 5a14 14 0 1 1 0 28 14 14 0 1 1 0-28ZM-12-1C-5 5 5 5 12-1m-24 10C-4 4 4 4 12 9"/>
+    <path id="star" d="m0-13 4 8 9 2-6 6 1 9-8-4-8 4 1-9-6-6 9-2z"/>
+    <path id="gift" d="M-15-7h30v6h-30zm3 6v16h24V-1M0-7v22m0-22c-16 0-10-12-4-6l4 6Zm0 0c16 0 10-12 4-6l-4 6Z"/>
+    <path id="cane" d="M-8 14V-3a8 8 0 1 1 16 0H2a2 2 0 1 0-4 0v17zm0-6 6-4m-6-4 6-4m-1-7 3 6m5-4-4 5"/>
+  </defs>
+  <g stroke="#d4579d" opacity=".18">
+    <use href="#bauble" transform="translate(39 71) rotate(-15)"/>
+    <use href="#snow" transform="translate(213 124) scale(.8)"/>
+    <use href="#gift" transform="translate(95 286) rotate(-12)"/>
+    <use href="#cane" transform="translate(412 223) rotate(24)"/>
+    <use href="#star" transform="translate(357 80) rotate(9) scale(.7)"/>
+  </g>
+  <g stroke="#a678d1" opacity=".18">
+    <use href="#snow" transform="translate(438 112)"/>
+    <use href="#bauble" transform="translate(322 286) rotate(12)"/>
+    <use href="#cane" transform="translate(137 38) rotate(-24)"/>
+    <use href="#star" transform="translate(47 166) rotate(-12)"/>
+    <use href="#snow" transform="translate(218 328) scale(.7)"/>
+    <path d="M160 186h5m-2.5-2.5v5m127-143h6m-3-3v6m102 270h7m-3.5-3.5v7m-261-96h6m-3-3v6m227-81h7m-3.5-3.5v7m-130 72h6m-3-3v6"/>
+  </g>
+</svg>
