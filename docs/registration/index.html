@@ -2,37 +2,46 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site; media-src 'self'; base-uri 'none'; form-action 'self'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only dark">
   <meta name="theme-color" content="#090a15">
-  <meta name="description" content="Регистрация на студенческий обмен подарками «Новогодняя суета 2026».">
+  <meta name="description" content="Новогодняя суета 2026 — студенческий обмен подарками от Экономического факультета.">
   <title>Новогодняя суета 2026</title>
-  <link rel="icon" type="image/svg+xml" href="../moroz.svg">
-  <link rel="stylesheet" href="../style.css?v=20261207c">
-  <script src="../app.js?v=20261207c" defer></script>
-  <script src="../music.js?v=20261207c" defer></script>
+  <link rel="icon" type="image/svg+xml" href="/NS-26/moroz.svg">
+  <link rel="stylesheet" href="/NS-26/style.css?v=20261207d">
+  <link rel="stylesheet" href="/NS-26/landing.css?v=20261207d">
+  <script src="/NS-26/app.js?v=20261207d" defer></script>
+  <script src="/NS-26/music.js?v=20261207d" defer></script>
+  <script src="/NS-26/navigation.js?v=20261207d" defer></script>
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
   <div class="site">
     <header class="masthead">
-      <a class="brand" href="../" aria-label="Новогодняя суета 2026">
-        <img src="../moroz.svg" alt="" width="58" height="58">
-        <span>Новогодняя суета <b>2026</b></span>
+      <a class="brand" href="/NS-26/" aria-label="Новогодняя суета — главная">
+        <img src="/NS-26/moroz.svg" alt="" width="58" height="58">
+        <span>Новогодняя суета</span>
       </a>
-      <div class="capacity" id="capacity" aria-label="Свободные места">
-        <span class="capacity-label">Свободные места</span>
-        <strong id="seat-count" aria-live="polite">…</strong>
-      </div>
+      <nav hidden class="landing-nav" aria-label="Навигация по лендингу">
+        <a href="#contacts" aria-label="Главный организатор">@kimchik_y</a>
+      </nav>
     </header>
 
-    <main class="layout">
+    <main hidden id="landing-page" data-title="Новогодняя суета 2026 — обмен подарками">
+      <section class="landing-hero" aria-labelledby="landing-title">
+        <div class="landing-intro">
+          <img class="garland" src="/NS-26/garland.svg" alt="" width="580" height="100">
+          <h1 id="landing-title" tabindex="-1"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
+          <p class="lede">Традиция нашего факультета. Расскажи Дедушке Морозу, что сделает твой декабрь теплее</p>
+          <a class="primary landing-cta" href="/NS-26/registration/?v=20261207d">Заполнить анкету</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="layout" id="registration-page" data-title="Новогодняя суета 2026">
       <section class="intro" aria-labelledby="title">
-        <img class="garland" src="../garland.svg" alt="" width="580" height="100">
-        <p class="eyebrow">Экономический факультет представляет</p>
-        <h1 id="title"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
+        <img class="garland" src="/NS-26/garland.svg" alt="" width="580" height="100">
+        <h1 id="title" tabindex="-1"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
         <p class="lede">Заполни анкету и напиши Дедушке Морозу, какой подарок тебя обрадует.</p>
       </section>
 
@@ -128,11 +137,6 @@
           </section>
         </form>
         <p class="message" id="form-message" role="status" hidden></p>
-        <p class="message" id="capacity-message" role="status" hidden></p>
-        <button class="text-button" type="button" id="retry" hidden>Обновить статус регистрации</button>
-        <p class="fine-print" id="registration-fallback" hidden>
-          <a href="https://script.google.com/macros/s/AKfycbzLsWfLzDZe251Op4KFQMx4KNBiP0Y231EzLPTtQ8wWhhcgTS5_En2nlV4SgAVgNVoo/exec" target="_blank" rel="noopener noreferrer">Открыть запасную анкету</a>
-        </p>
       </section>
 
       <section class="card outcome" id="confirmed" aria-labelledby="confirmed-title" hidden>
@@ -148,7 +152,7 @@
       </section>
     </main>
 
-    <footer class="footer">
+    <footer class="footer" id="contacts">
       <div class="footer-title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 8.2 8.2 0 0 1-3.1-.6L4 20l1.2-4.3A8 8 0 1 1 20 11.5Z"/><path d="M9 11.5h.02m2.98 0h.02m2.98 0h.02"/></svg>
         <span>Главный организатор</span>
@@ -156,7 +160,7 @@
       <a id="organizer-link" href="https://t.me/kimchik_y" target="_blank" rel="noopener noreferrer">@kimchik_y</a>
     </footer>
     <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Фоновая музыка" aria-pressed="false" hidden>♫ Звук</button>
-    <audio id="background-audio" src="../winter-background.mp3" preload="auto" loop hidden></audio>
+    <audio id="background-audio" src="/NS-26/winter-background.mp3" preload="auto" loop hidden></audio>
   </div>
 </body>
 </html>

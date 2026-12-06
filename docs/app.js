@@ -4,27 +4,20 @@ const confirmed = document.querySelector('#confirmed');
 const layout = confirmed.closest('.layout');
 const introduction = layout.querySelector('.intro');
 const closed = document.querySelector('#closed');
-const capacity = document.querySelector('#capacity');
-const seatCount = document.querySelector('#seat-count');
 const profile = document.querySelector('#profile');
 const letter = document.querySelector('#letter');
 const profileTab = document.querySelector('#profile-tab');
 const letterTab = document.querySelector('#letter-tab');
 const fields = document.querySelector('#gift-fields');
 const submit = document.querySelector('#submit');
-const retry = document.querySelector('#retry');
 const message = document.querySelector('#form-message');
-const capacityMessage = document.querySelector('#capacity-message');
-const fallback = document.querySelector('#registration-fallback');
 const organizerLink = document.querySelector('#organizer-link');
 const googleScript = window.google?.script?.run;
 const storageKey = 'novogodnyaya-sueta';
-const seatsRefreshInterval = 30_000;
 let session = readSession();
 let submitting = false;
 let refreshing = false;
 let canSubmit = true;
-let lastSeatLookup = 0;
 
 function readSession() {
   try {
@@ -47,17 +40,6 @@ function announce(text = '') {
   message.hidden = !text;
 }
 
-function updateSeats(remaining) {
-  seatCount.textContent = remaining + ' из 30';
-  capacity.hidden = false;
-}
-
-function showCapacityMessage(text = '') {
-  capacityMessage.textContent = text;
-  capacityMessage.hidden = !text;
-  retry.hidden = !text;
-}
-
 function showPanel(panel, focus = true) {
   registration.hidden = panel !== registration;
   const showConfirmed = panel === confirmed;
@@ -65,7 +47,6 @@ function showPanel(panel, focus = true) {
   closed.hidden = panel !== closed;
   introduction.hidden = showConfirmed;
   layout.classList.toggle('is-confirmed', showConfirmed);
-  if (showConfirmed) capacity.hidden = true;
   if (focus) panel.querySelector('h2')?.focus();
 }
 
@@ -147,18 +128,16 @@ function accept(focus) {
   showPanel(confirmed, focus);
 }
 
-async function refresh(focus = false, verifyConfirmation = false) {
-  if (refreshing || submitting || (session.confirmed && !verifyConfirmation)) return;
+async function refreshStatus() {
+  if (layout.hidden || refreshing || submitting) return;
   refreshing = true;
-  lastSeatLookup = Date.now();
-  retry.disabled = true;
   const sessionAtLookup = session;
   try {
     const result = await request('status', { id: session.id || '' });
     if (submitting || session !== sessionAtLookup) return;
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
-      accept(focus);
+      accept(false);
       return;
     }
     if (result.code !== 'status' || !Number.isInteger(result.remaining)
@@ -168,19 +147,18 @@ async function refresh(focus = false, verifyConfirmation = false) {
       saveSession();
       showPanel(registration, false);
     }
-    showCapacityMessage();
-    updateSeats(result.remaining);
     canSubmit = result.remaining > 0;
     submit.disabled = !canSubmit;
-    if (!canSubmit) showPanel(closed, focus);
+    if (!canSubmit) showPanel(closed, false);
     else if (!closed.hidden) showPanel(registration, false);
   } catch {
-    if (submitting || session !== sessionAtLookup || session.confirmed) return;
-    seatCount.textContent = '—';
-    showCapacityMessage('Не удалось обновить число свободных мест. Место проверим при отправке анкеты.');
-    if (!googleScript) fallback.hidden = false;
+    // The server can still check availability when the form is submitted.
+    if (!submitting && session === sessionAtLookup && !session.confirmed && !canSubmit) {
+      canSubmit = true;
+      submit.disabled = false;
+      showPanel(registration, false);
+    }
   } finally {
-    retry.disabled = false;
     refreshing = false;
   }
 }
@@ -256,7 +234,6 @@ form.addEventListener('submit', async event => {
       accept(true);
     } else if (result.code === 'full') {
       canSubmit = false;
-      updateSeats(0);
       showPanel(closed);
     } else if (result.code === 'duplicate') {
       announce('Заявка на это имя и группу уже есть. Если это ошибка, напиши организатору.');
@@ -266,10 +243,7 @@ form.addEventListener('submit', async event => {
       throw new Error('registration unavailable');
     }
   } catch {
-    announce(googleScript
-      ? 'Не удалось подтвердить отправку. Попробуй ещё раз.'
-      : 'Не удалось подтвердить отправку. Попробуй ещё раз или воспользуйся запасной анкетой.');
-    if (!googleScript) fallback.hidden = false;
+    announce('Не удалось подтвердить отправку. Попробуй ещё раз. Если ошибка повторится, напиши организатору.');
   } finally {
     submitting = false;
     submit.disabled = !canSubmit || Boolean(session.confirmed);
@@ -277,19 +251,13 @@ form.addEventListener('submit', async event => {
   }
 });
 
-retry.addEventListener('click', () => refresh(true));
-function refreshVisibleSeats() {
-  if (!document.hidden && !session.confirmed && Date.now() - lastSeatLookup >= seatsRefreshInterval) {
-    refresh();
-  }
-}
-window.addEventListener('online', () => refresh(false, true));
-window.addEventListener('pageshow', event => { if (event.persisted) refresh(false, true); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false, true); });
-setInterval(refreshVisibleSeats, seatsRefreshInterval);
+document.addEventListener('site:registration', refreshStatus);
+window.addEventListener('online', refreshStatus);
+window.addEventListener('pageshow', event => { if (event.persisted) refreshStatus(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStatus(); });
 updateGiftFields();
 if (session.confirmed) {
   accept(false);
 }
 submit.disabled = session.confirmed === true;
-refresh(false, true);
+refreshStatus();
