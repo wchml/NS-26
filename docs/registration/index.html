@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#090a15">
+  <meta name="description" content="Регистрация на студенческий обмен подарками «Новогодняя суета 2026».">
+  <title>Новогодняя суета 2026</title>
+  <link rel="icon" type="image/svg+xml" href="../moroz.svg">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true"></div>
+  <div class="site">
+    <header class="masthead">
+      <a class="brand" href="../" aria-label="Новогодняя суета 2026">
+        <img src="../moroz.svg" alt="" width="58" height="58">
+        <span>Новогодняя суета <b>2026</b></span>
+      </a>
+      <div class="capacity" id="capacity" aria-label="Свободные места" hidden>
+        <span class="capacity-label">Свободные места</span>
+        <strong id="seat-count" aria-live="polite"></strong>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="intro" aria-labelledby="title">
+        <img class="garland" src="../garland.svg" alt="" width="580" height="100">
+        <p class="eyebrow">Экономический факультет представляет</p>
+        <h1 id="title"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
+        <p class="lede">Заполни анкету и напиши Дедушке Морозу, какой подарок тебя обрадует. После регистрации загляни в общий чат.</p>
+      </section>
+
+      <section class="card" id="registration" aria-label="Анкета участника">
+        <nav class="tabs" aria-label="Шаги регистрации">
+          <button type="button" class="tab" id="profile-tab" aria-current="step" aria-controls="profile">
+            <span class="tab-number" aria-hidden="true">1</span><span>Регистрация</span>
+          </button>
+          <button type="button" class="tab" id="letter-tab" aria-controls="letter">
+            <span class="tab-number" aria-hidden="true">2</span><span>Письмо Дедушке Морозу</span>
+          </button>
+        </nav>
+
+        <form id="signup">
+          <section id="profile" aria-labelledby="profile-title">
+            <h2 id="profile-title" tabindex="-1">Регистрация участника</h2>
+            <p class="section-description">Укажи свои данные для связи.</p>
+
+            <label class="field" for="fullName">
+              <span>ФИО</span>
+              <input id="fullName" name="fullName" autocomplete="name" placeholder="Иванов Иван Иванович" maxlength="120" required>
+            </label>
+            <div class="field-row">
+              <label class="field" for="course">
+                <span>Курс</span>
+                <select id="course" name="course" required>
+                  <option value="" selected disabled>Выбери курс</option>
+                  <option value="1">1 курс</option><option value="2">2 курс</option><option value="3">3 курс</option>
+                  <option value="4">4 курс</option><option value="5">5 курс</option><option value="6">6 курс</option>
+                </select>
+              </label>
+              <label class="field" for="group">
+                <span>Группа</span>
+                <input id="group" name="group" placeholder="Полный шифр" maxlength="40" autocapitalize="characters" required>
+              </label>
+            </div>
+            <label class="field" for="handle">
+              <span>Telegram</span>
+              <input id="handle" name="handle" placeholder="@username или https://t.me/username" maxlength="85" autocapitalize="off" autocomplete="off" spellcheck="false" required>
+            </label>
+            <button type="button" class="primary" id="next">К письму Дедушке Морозу</button>
+            <p class="fine-print">Данные получит организатор обмена.</p>
+          </section>
+
+          <section id="letter" aria-labelledby="letter-title" hidden>
+            <h2 id="letter-title" tabindex="-1">Письмо Дедушке Морозу</h2>
+            <fieldset>
+              <legend>Будешь участвовать в обмене подарками?</legend>
+              <div class="choices participation">
+                <label class="choice"><input type="radio" name="participates" value="yes" required><span>Да, участвую</span></label>
+                <label class="choice"><input type="radio" name="participates" value="no"><span>Нет, пропущу</span></label>
+              </div>
+            </fieldset>
+
+            <div id="gift-fields" hidden>
+              <fieldset>
+                <legend>Какой подарок тебе бы хотелось получить?</legend>
+                <div class="choices">
+                  <label class="choice"><input type="checkbox" name="types" value="Съедобное" disabled><span>Съедобное</span></label>
+                  <label class="choice"><input type="checkbox" name="types" value="Милое" disabled><span>Милое</span></label>
+                  <label class="choice"><input type="checkbox" name="types" value="Самодельное" disabled><span>Самодельное</span></label>
+                  <label class="choice"><input type="checkbox" name="types" value="Практичное" disabled><span>Практичное</span></label>
+                  <label class="choice"><input type="checkbox" name="types" value="Для дома" disabled><span>Для дома</span></label>
+                  <label class="choice"><input type="checkbox" name="types" value="Смешное" disabled><span>Смешное</span></label>
+                </div>
+              </fieldset>
+              <label class="field" for="wishes">
+                <span>Конкретные пожелания к подарку</span>
+                <textarea id="wishes" name="wishes" placeholder="Например, люблю фруктовый чай и тёплые носки." maxlength="300" rows="3" disabled></textarea>
+              </label>
+              <div class="budget-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12m0-12C2 9 5 1 9 4c1.4 1 3 5 3 5Zm0 0c10 0 7-8 3-5-1.4 1-3 5-3 5Z"/></svg>
+                <div><strong>Стоимость подарка от 500 до 700 ₽</strong><span>Обязательное условие участия</span></div>
+              </div>
+              <label class="field" for="place">
+                <span>Место передачи подарка</span>
+                <select id="place" name="place" required disabled>
+                  <option value="" selected disabled>Выбери место</option>
+                  <option>УЦ 1</option>
+                  <option>УЦ 3</option>
+                  <option>Общежитие №2</option>
+                  <option>Общежитие №3</option>
+                  <option>Общежитие №4</option>
+                  <option>Общежитие №5</option>
+                  <option>Общежитие №8</option>
+                  <option>Общежитие №10</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="primary" id="submit" type="submit" disabled>Отправить анкету</button>
+            <button class="text-button" type="button" id="back">Назад к регистрации</button>
+          </section>
+        </form>
+        <p class="message" id="form-message" role="status" hidden></p>
+        <button class="text-button" type="button" id="retry" hidden>Обновить статус регистрации</button>
+      </section>
+
+      <section class="card outcome" id="confirmed" aria-labelledby="confirmed-title" hidden>
+        <span class="outcome-icon" aria-hidden="true">✓</span>
+        <h2 id="confirmed-title" tabindex="-1">Анкета принята!</h2>
+        <a class="primary" id="telegram" target="_blank" rel="noopener noreferrer" hidden>Перейти в чат Telegram</a>
+      </section>
+
+      <section class="card outcome" id="closed" aria-labelledby="closed-title" hidden>
+        <span class="outcome-icon" aria-hidden="true">✦</span>
+        <h2 id="closed-title" tabindex="-1">Запись закрыта</h2>
+        <p>Все 30 мест уже заняты.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 8.2 8.2 0 0 1-3.1-.6L4 20l1.2-4.3A8 8 0 1 1 20 11.5Z"/><path d="M9 11.5h.02m2.98 0h.02m2.98 0h.02"/></svg>
+        <span>Главный организатор</span>
+      </div>
+      <a id="organizer-link" target="_blank" rel="noopener noreferrer" hidden></a>
+      <span class="footer-note" id="organizer-note">Контакт скоро появится</span>
+    </footer>
+  </div>
+</body>
+</html>

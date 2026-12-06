@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="100" viewBox="0 0 580 100" fill="none">
+  <defs>
+    <filter id="light"><feGaussianBlur stdDeviation="3"/></filter>
+    <path id="bulb" d="M-3.5 0h7v4h-7zM-2.6 4c-9 13-2.4 20 2.6 20s11.6-7 2.6-20"/>
+    <g id="pink" stroke-linejoin="round"><use href="#bulb" stroke="#ff367d" stroke-width="5" opacity=".58" filter="url(#light)"/><use href="#bulb" stroke="#ff5996" stroke-width="1.5"/></g>
+    <g id="purple" stroke-linejoin="round"><use href="#bulb" stroke="#ae76df" stroke-width="5" opacity=".5" filter="url(#light)"/><use href="#bulb" stroke="#b48bdb" stroke-width="1.5"/></g>
+  </defs>
+  <path d="M-10 15C127 87 234 68 315 19c93 31 182 29 275-16" stroke="#845474" stroke-width="1.6"/>
+  <use href="#pink" transform="translate(57 43) rotate(22)"/>
+  <use href="#purple" transform="translate(122 58) rotate(9)"/>
+  <use href="#pink" transform="translate(191 60) rotate(-8)"/>
+  <use href="#purple" transform="translate(256 45) rotate(-20)"/>
+  <use href="#pink" transform="translate(323 22) rotate(9)"/>
+  <use href="#purple" transform="translate(393 37) rotate(5)"/>
+  <use href="#pink" transform="translate(465 39) rotate(-10)"/>
+  <use href="#purple" transform="translate(534 24) rotate(-20)"/>
+</svg>
