@@ -14,15 +14,15 @@ const fields = document.querySelector('#gift-fields');
 const submit = document.querySelector('#submit');
 const retry = document.querySelector('#retry');
 const message = document.querySelector('#form-message');
-const telegram = document.querySelector('#telegram');
 const organizerLink = document.querySelector('#organizer-link');
-const organizerNote = document.querySelector('#organizer-note');
 const googleScript = window.google?.script?.run;
 const storageKey = 'novogodnyaya-sueta';
+const seatsRefreshInterval = 45_000;
 let session = readSession();
 let submitting = false;
 let refreshing = false;
 let canSubmit = false;
+let lastSeatLookup = 0;
 
 function readSession() {
   try {
@@ -72,18 +72,6 @@ function showOrganizer(value) {
   if (!username) return;
   organizerLink.href = 'https://t.me/' + username;
   organizerLink.textContent = '@' + username;
-  organizerLink.hidden = false;
-  organizerNote.hidden = true;
-}
-
-function showConfirmation(url, focus = true, redirect = false) {
-  const validUrl = typeof url === 'string' && /^https:\/\/t\.me\/(?:\+[\w-]+|joinchat\/[\w-]+|[\w]+)\/?$/.test(url);
-  if (validUrl) {
-    telegram.href = url;
-    telegram.hidden = false;
-  }
-  showPanel(confirmed, focus);
-  if (validUrl && redirect && !googleScript) window.location.assign(url);
 }
 
 function request(action, data = {}) {
@@ -97,7 +85,14 @@ function request(action, data = {}) {
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(data)
   };
-  return fetch('https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site/api/registration', { ...options, cache: 'no-store' }).then(response => response.json());
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 24_000);
+  return fetch('https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site/api/registration', {
+    ...options,
+    cache: 'no-store',
+    credentials: 'omit',
+    signal: controller.signal
+  }).then(response => response.json()).finally(() => clearTimeout(timeout));
 }
 
 function profileValid() {
@@ -138,35 +133,37 @@ function updateGiftFields() {
   fields.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = !visible; });
 }
 
-function accept(result, focus, redirect = false) {
-  session = { confirmed: true, id: session.id, telegram: result.telegram };
+function accept(focus) {
+  session = { confirmed: true, id: session.id };
   saveSession();
-  showConfirmation(result.telegram, focus, redirect);
+  showPanel(confirmed, focus);
 }
 
 async function refresh(focus = false) {
   if (refreshing || submitting) return;
   refreshing = true;
+  lastSeatLookup = Date.now();
   retry.disabled = true;
   try {
     const result = await request('status', { id: session.id || '' });
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
-      accept(result, focus);
+      accept(focus);
       return;
     }
     if (session.confirmed) return;
-    if (result.code !== 'status') throw new Error(result.code);
-    announce();
+    if (result.code !== 'status' || !Number.isInteger(result.remaining)
+      || result.remaining < 0 || result.remaining > 30) throw new Error(result.code);
+    if (!retry.hidden) announce();
     retry.hidden = true;
     updateSeats(result.remaining);
     canSubmit = result.remaining > 0;
     submit.disabled = !canSubmit;
     if (!canSubmit) showPanel(closed, focus);
+    else if (!closed.hidden) showPanel(registration, false);
   } catch (error) {
     if (session.confirmed) return;
-    canSubmit = false;
-    submit.disabled = true;
+    seatCount.textContent = '—';
     announce(error.message === 'unconfigured'
       ? 'Регистрация ещё не открылась.'
       : 'Не удалось проверить свободные места. Попробуй обновить статус.');
@@ -245,7 +242,7 @@ form.addEventListener('submit', async event => {
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       form.reset();
-      accept(result, true, true);
+      accept(true);
     } else if (result.code === 'full') {
       canSubmit = false;
       updateSeats(0);
@@ -267,6 +264,16 @@ form.addEventListener('submit', async event => {
 });
 
 retry.addEventListener('click', () => refresh(true));
+function refreshVisibleSeats() {
+  if (!document.hidden && !session.confirmed && Date.now() - lastSeatLookup >= seatsRefreshInterval) {
+    refresh();
+  }
+}
+window.addEventListener('online', refreshVisibleSeats);
+document.addEventListener('visibilitychange', refreshVisibleSeats);
+setInterval(refreshVisibleSeats, seatsRefreshInterval);
 updateGiftFields();
-if (session.confirmed) showConfirmation(session.telegram, false);
+if (session.confirmed) {
+  accept(false);
+}
 refresh();

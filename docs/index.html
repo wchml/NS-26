@@ -2,14 +2,17 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only dark">
   <meta name="theme-color" content="#090a15">
   <meta name="description" content="Новогодняя суета 2026 — студенческий обмен подарками от Экономического факультета.">
   <title>Новогодняя суета 2026 — обмен подарками</title>
   <link rel="icon" type="image/svg+xml" href="./moroz.svg">
-  <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./landing.css">
+  <link rel="stylesheet" href="./style.css?v=20261207">
+  <link rel="stylesheet" href="./landing.css?v=20261207">
+  <script src="./music.js?v=20261207" defer></script>
 </head>
 <body class="landing">
   <div class="wallpaper" aria-hidden="true"></div>
@@ -20,8 +23,7 @@
         <span>Новогодняя суета <b>2026</b></span>
       </a>
       <nav class="landing-nav" aria-label="Навигация по лендингу">
-        <a href="#how">Как участвовать</a>
-        <a href="#contacts">Контакты</a>
+        <a href="#contacts" aria-label="Главный организатор">@kimchik_y</a>
       </nav>
     </header>
 
@@ -31,35 +33,9 @@
           <img class="garland" src="./garland.svg" alt="" width="580" height="100">
           <p class="eyebrow">Экономический факультет представляет</p>
           <h1 id="title"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
-          <p class="lede">Студенческий обмен подарками. Расскажи Дедушке Морозу, что сделает твой декабрь теплее.</p>
+          <p class="lede">Традиция нашего факультета. Расскажи Дедушке Морозу, что сделает твой декабрь теплее</p>
           <a class="primary landing-cta" href="./registration/">Заполнить анкету</a>
-          <dl class="landing-facts">
-            <div><dt>Бюджет подарка</dt><dd>500–700 ₽</dd></div>
-            <div><dt>Всего мест</dt><dd>30</dd></div>
-            <div><dt>Мест передачи</dt><dd>8</dd></div>
-          </dl>
         </div>
-      </section>
-
-      <section class="landing-details" id="how" aria-labelledby="how-title">
-        <h2 id="how-title">Как участвовать</h2>
-        <ol class="landing-steps" role="list">
-          <li>
-            <span class="step-index" aria-hidden="true">1</span>
-            <h3>Заполни анкету</h3>
-            <p>Укажи ФИО, курс, полный шифр группы и свой Telegram.</p>
-          </li>
-          <li>
-            <span class="step-index" aria-hidden="true">2</span>
-            <h3>Напиши Дедушке Морозу</h3>
-            <p>Выбери категории подарка и расскажи о своих пожеланиях.</p>
-          </li>
-          <li>
-            <span class="step-index" aria-hidden="true">3</span>
-            <h3>Выбери место передачи</h3>
-            <p>УЦ 1, УЦ 3 или одно из общежитий № 2, 3, 4, 5, 8 и 10.</p>
-          </li>
-        </ol>
       </section>
     </main>
 
@@ -70,6 +46,11 @@
       </div>
       <a href="https://t.me/kimchik_y" target="_blank" rel="noopener noreferrer">@kimchik_y</a>
     </footer>
+    <details class="music" id="music">
+      <summary>♫ Last Christmas</summary>
+      <div class="music-player"></div>
+      <a href="https://www.youtube.com/watch?v=BqnaK-LUa1A" class="music-link" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>
+    </details>
   </div>
 </body>
 </html>

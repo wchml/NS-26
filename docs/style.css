@@ -323,7 +323,37 @@ legend { padding: 0; margin-bottom: 8px; }
 .footer-title { display: flex; align-items: center; gap: 9px; font-size: .94rem; font-weight: 400; }
 .footer-title svg { width: 21px; height: 21px; color: var(--pink-text); flex: 0 0 21px; }
 .footer a { font-weight: 400; text-underline-offset: 4px; color: #ff9abe; overflow-wrap: anywhere; }
-.footer-note { font-size: .875rem; color: var(--muted); }
+.music {
+  margin: 0 0 18px auto;
+  width: min(100%, 28rem);
+  color: #ff9abe;
+}
+.music summary {
+  display: list-item;
+  box-sizing: border-box;
+  width: fit-content;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 10px 0 10px 6px;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.music-player iframe {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  background: #100e20;
+}
+.music-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .82rem;
+  text-underline-offset: 4px;
+}
 
 @media (max-width: 900px) {
   .site { --page-gutter: 25px; }
@@ -349,7 +379,7 @@ legend { padding: 0; margin-bottom: 8px; }
   .brand { gap: 5px; font-size: .82rem; }
   .brand img { width: 37px; height: 37px; }
   .capacity { flex: 0 0 auto; gap: 5px; font-size: .70rem; padding-inline: 7px; }
-  .footer-title, .footer-note { font-size: .82rem; }
+  .footer-title { font-size: .82rem; }
   .tab { gap: 4px; font-size: .79rem; }
 }
 

@@ -2,14 +2,17 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only dark">
   <meta name="theme-color" content="#090a15">
   <meta name="description" content="Регистрация на студенческий обмен подарками «Новогодняя суета 2026».">
   <title>Новогодняя суета 2026</title>
   <link rel="icon" type="image/svg+xml" href="../moroz.svg">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../app.js" defer></script>
+  <link rel="stylesheet" href="../style.css?v=20261207">
+  <script src="../app.js?v=20261207" defer></script>
+  <script src="../music.js?v=20261207" defer></script>
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
@@ -19,9 +22,9 @@
         <img src="../moroz.svg" alt="" width="58" height="58">
         <span>Новогодняя суета <b>2026</b></span>
       </a>
-      <div class="capacity" id="capacity" aria-label="Свободные места" hidden>
+      <div class="capacity" id="capacity" aria-label="Свободные места">
         <span class="capacity-label">Свободные места</span>
-        <strong id="seat-count" aria-live="polite"></strong>
+        <strong id="seat-count" aria-live="polite">…</strong>
       </div>
     </header>
 
@@ -30,7 +33,7 @@
         <img class="garland" src="../garland.svg" alt="" width="580" height="100">
         <p class="eyebrow">Экономический факультет представляет</p>
         <h1 id="title"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
-        <p class="lede">Заполни анкету и напиши Дедушке Морозу, какой подарок тебя обрадует. После регистрации загляни в общий чат.</p>
+        <p class="lede">Заполни анкету и напиши Дедушке Морозу, какой подарок тебя обрадует.</p>
       </section>
 
       <section class="card" id="registration" aria-label="Анкета участника">
@@ -43,7 +46,7 @@
           </button>
         </nav>
 
-        <form id="signup">
+        <form id="signup" method="post">
           <section id="profile" aria-labelledby="profile-title">
             <h2 id="profile-title" tabindex="-1">Регистрация участника</h2>
             <p class="section-description">Укажи свои данные для связи.</p>
@@ -131,7 +134,7 @@
       <section class="card outcome" id="confirmed" aria-labelledby="confirmed-title" hidden>
         <span class="outcome-icon" aria-hidden="true">✓</span>
         <h2 id="confirmed-title" tabindex="-1">Анкета принята!</h2>
-        <a class="primary" id="telegram" target="_blank" rel="noopener noreferrer" hidden>Перейти в чат Telegram</a>
+        <p>Скоро с вами свяжутся организаторы.</p>
       </section>
 
       <section class="card outcome" id="closed" aria-labelledby="closed-title" hidden>
@@ -146,9 +149,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 8.2 8.2 0 0 1-3.1-.6L4 20l1.2-4.3A8 8 0 1 1 20 11.5Z"/><path d="M9 11.5h.02m2.98 0h.02m2.98 0h.02"/></svg>
         <span>Главный организатор</span>
       </div>
-      <a id="organizer-link" target="_blank" rel="noopener noreferrer" hidden></a>
-      <span class="footer-note" id="organizer-note">Контакт скоро появится</span>
+      <a id="organizer-link" href="https://t.me/kimchik_y" target="_blank" rel="noopener noreferrer">@kimchik_y</a>
     </footer>
+    <details class="music" id="music">
+      <summary>♫ Last Christmas</summary>
+      <div class="music-player"></div>
+      <a href="https://www.youtube.com/watch?v=BqnaK-LUa1A" class="music-link" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>
+    </details>
   </div>
 </body>
 </html>

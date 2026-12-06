@@ -72,101 +72,15 @@
 .landing-cta:hover {
   background: #ff7ca9;
 }
-.landing-facts {
+.landing main {
+  flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: min(100%, 35rem);
-  margin: clamp(24px, 3vw, 34px) 0 0;
-  padding: clamp(14px, 2vw, 20px) 0 0;
-  border-top: 1px solid #b66c9360;
-}
-.landing-facts div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.landing-facts dt {
-  color: #e7cee0;
-  font-size: .875rem;
-  line-height: 1.5;
-}
-.landing-facts dd {
-  order: -1;
-  margin: 0;
-  color: #ffb1cf;
-  font-size: clamp(.94rem, 2.1vw, 1.45rem);
-  line-height: 1.25;
-}
-.landing-details {
-  padding: clamp(21px, 4vw, 44px);
-  border: 1px solid #75495f;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #22182ff5, #101324f7);
-}
-.landing-details h2 {
-  margin-bottom: clamp(18px, 2.6vw, 28px);
-  font-size: clamp(1.12rem, 3vw, 1.85rem);
-  text-align: center;
-  text-wrap: balance;
-}
-.landing-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  gap: 8px clamp(18px, 3vw, 34px);
-  margin: 0;
-  padding: 0;
-}
-.landing-steps li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-content: start;
-  align-items: start;
-  gap: 8px 12px;
-}
-.step-index {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #9a5d7e;
-  border-radius: 50%;
-  color: #ffaad0;
-  font-size: .875rem;
-  line-height: 1;
-}
-.landing-steps h3 {
-  margin: 0;
-  font: 400 1rem/1.45 var(--display-font);
-  text-wrap: balance;
-}
-.landing-steps p {
-  grid-column: 2;
-  margin: 0;
-  color: #d7cadf;
-  font-size: .94rem;
-  line-height: 1.6;
-}
-.landing .footer {
-  margin-top: clamp(24px, 4vw, 42px);
-}
-
-@media (min-width: 781px) {
-  @supports (grid-template-rows: subgrid) {
-    .landing-steps li {
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-    }
-  }
+  align-content: center;
 }
 @media (max-width: 780px) {
   .landing-hero { padding-bottom: 36px; }
-  .landing-steps { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 480px) {
-  .landing-nav { gap: 0; }
-  .landing-nav a:first-child { display: none; }
+  .landing-nav a { font-size: .79rem; }
   .landing-cta { width: 100%; }
-  .landing-facts dt { font-size: .79rem; }
 }
