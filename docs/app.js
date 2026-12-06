@@ -152,9 +152,10 @@ async function refresh(focus = false, verifyConfirmation = false) {
   refreshing = true;
   lastSeatLookup = Date.now();
   retry.disabled = true;
+  const sessionAtLookup = session;
   try {
     const result = await request('status', { id: session.id || '' });
-    if (submitting) return;
+    if (submitting || session !== sessionAtLookup) return;
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       accept(focus);
@@ -174,7 +175,7 @@ async function refresh(focus = false, verifyConfirmation = false) {
     if (!canSubmit) showPanel(closed, focus);
     else if (!closed.hidden) showPanel(registration, false);
   } catch {
-    if (submitting || session.confirmed) return;
+    if (submitting || session !== sessionAtLookup || session.confirmed) return;
     seatCount.textContent = '—';
     showCapacityMessage('Не удалось обновить число свободных мест. Место проверим при отправке анкеты.');
     if (!googleScript) fallback.hidden = false;
