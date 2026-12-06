@@ -51,9 +51,10 @@ function showPanel(panel, focus = true) {
 }
 
 function telegramHandle(value) {
-  return typeof value === 'string'
-    ? value.trim().match(/^(?:@|https?:\/\/t\.me\/|t\.me\/)([a-z][a-z0-9_]{3,30}[a-z0-9])\/?$/i)?.[1] || ''
-    : '';
+  if (typeof value !== 'string') return '';
+  const text = value.normalize('NFKC').trim();
+  const link = text.match(/^(?:https?:\/\/)?t\.me\/([a-z][a-z0-9_]{3,30}[a-z0-9])\/?(?:[?#].*)?$/i);
+  return link?.[1] || text.match(/^@?([a-z][a-z0-9_]{3,30}[a-z0-9])$/i)?.[1] || '';
 }
 
 function showOrganizer(value) {
@@ -71,7 +72,7 @@ function request(action, data = {}) {
   }
   const options = action === 'status' ? { headers: data.id ? { 'X-Registration-Id': data.id } : {} } : {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'text/plain;charset=UTF-8'},
     body: JSON.stringify(data)
   };
   const controller = new AbortController();
@@ -84,6 +85,37 @@ function request(action, data = {}) {
   }).then(response => response.json()).finally(() => clearTimeout(timeout));
 }
 
+function canRetry(result) {
+  return result.code === 'busy' || result.code === 'unavailable';
+}
+
+async function submitOnce(data) {
+  try {
+    return await request('submit', data) || { code: 'unavailable' };
+  } catch {
+    return { code: 'unavailable' };
+  }
+}
+
+async function submitWithRecovery(data) {
+  const first = await submitOnce(data);
+  if (!canRetry(first) || navigator.onLine === false) return first;
+
+  submit.textContent = 'Проверяем отправку…';
+  // The same ID lets the server acknowledge a saved application without adding it twice.
+  await new Promise(resolve => setTimeout(resolve, 750));
+  const second = await submitOnce(data);
+  if (!canRetry(second)) return second;
+
+  try {
+    const status = await request('status', { id: data.id });
+    if (status?.code === 'accepted') return status;
+  } catch {
+    // The form stays filled so the participant can try again.
+  }
+  return second;
+}
+
 function profileValid() {
   const fullName = form.elements.fullName;
   const group = form.elements.group;
@@ -91,7 +123,7 @@ function profileValid() {
   const name = fullName.value.normalize('NFKC').trim();
   fullName.setCustomValidity(!name || (name.split(/\s+/).length >= 2 && /\p{L}/u.test(name)) ? '' : 'Укажи фамилию и имя.');
   group.setCustomValidity(!group.value || group.value.trim() ? '' : 'Укажи учебную группу.');
-  handle.setCustomValidity(!handle.value || telegramHandle(handle.value) ? '' : 'Укажи @username или ссылку t.me/username.');
+  handle.setCustomValidity(!handle.value || telegramHandle(handle.value) ? '' : 'Укажи имя пользователя Telegram или ссылку t.me/username.');
   return [fullName, form.elements.course, group, handle].find(field => !field.validity.valid);
 }
 
@@ -227,7 +259,7 @@ form.addEventListener('submit', async event => {
   announce();
 
   try {
-    const result = await request('submit', data);
+    const result = await submitWithRecovery(data);
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       form.reset();
@@ -239,6 +271,8 @@ form.addEventListener('submit', async event => {
       announce('Заявка на это имя и группу уже есть. Если это ошибка, напиши организатору.');
     } else if (result.code === 'invalid') {
       announce('Проверь данные анкеты и попробуй снова.');
+    } else if (result.code === 'busy') {
+      announce('Сервер занят. Попробуй отправить анкету ещё раз через минуту.');
     } else {
       throw new Error('registration unavailable');
     }
