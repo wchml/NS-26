@@ -16,6 +16,7 @@ const directRegistration = document.querySelector('#direct-registration');
 const organizerLink = document.querySelector('#organizer-link');
 const googleScript = window.google?.script?.run;
 const registrationEndpoint = '/api/registration';
+const registrationPageSubmit = '';
 const storageKey = 'novogodnyaya-sueta';
 let session = readSession();
 let submitting = false;
@@ -238,6 +239,21 @@ profile.addEventListener('keydown', event => {
   }
 });
 
+function submitByNavigation(data) {
+  const postForm = document.createElement('form');
+  postForm.id = 'registration-navigation';
+  postForm.method = 'post';
+  postForm.action = registrationPageSubmit;
+  postForm.hidden = true;
+  const payload = document.createElement('input');
+  payload.type = 'hidden';
+  payload.name = 'payload';
+  payload.value = JSON.stringify(data);
+  postForm.append(payload);
+  document.body.append(postForm);
+  postForm.submit();
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submitting || checking || !canSubmit) return;
@@ -277,8 +293,13 @@ form.addEventListener('submit', async event => {
   submit.textContent = 'Отправляем…';
   announce();
   showRecovery(false);
-
+  let navigating = false;
   try {
+    if (registrationPageSubmit) {
+      submitByNavigation(data);
+      navigating = true;
+      return;
+    }
     const result = await submitWithRecovery(data);
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
@@ -306,9 +327,11 @@ form.addEventListener('submit', async event => {
       : 'Сервер не подтвердил отправку. Проверь заявку или попробуй отправить ещё раз.');
     showRecovery(true);
   } finally {
-    submitting = false;
-    submit.disabled = !canSubmit || Boolean(session.confirmed);
-    submit.textContent = 'Отправить анкету';
+    if (!navigating) {
+      submitting = false;
+      submit.disabled = !canSubmit || Boolean(session.confirmed);
+      submit.textContent = 'Отправить анкету';
+    }
   }
 });
 
@@ -345,11 +368,46 @@ checkRegistration.addEventListener('click', async () => {
 
 document.addEventListener('site:registration', refreshStatus);
 window.addEventListener('online', refreshStatus);
-window.addEventListener('pageshow', event => { if (event.persisted) refreshStatus(); });
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  if (registrationPageSubmit && submitting) {
+    document.querySelector('#registration-navigation')?.remove();
+    submitting = false;
+    submit.disabled = !canSubmit || Boolean(session.confirmed);
+    submit.textContent = 'Отправить анкету';
+  }
+  refreshStatus();
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStatus(); });
-updateGiftFields();
-if (session.confirmed) {
+function restoreSubmissionDraft(value) {
+  const draft = JSON.parse(value);
+  for (const name of ['fullName', 'course', 'group', 'handle', 'participates', 'wishes']) {
+    form.elements[name].value = draft[name];
+  }
+  for (const type of fields.querySelectorAll('[name="types"]')) {
+    type.checked = draft.types.includes(type.value);
+  }
+  form.elements.place.value = draft.places[0] || '';
+  showStep(letter, false);
+}
+
+const { submissionResult, submissionId, submissionDraft } = layout.dataset;
+if (submissionResult) {
+  session = submissionId ? { id: submissionId } : {};
+  saveSession();
+  if (submissionResult === 'accepted') {
+    accept(false);
+  } else if (submissionResult === 'full') {
+    canSubmit = false;
+  } else {
+    if (submissionDraft) restoreSubmissionDraft(submissionDraft);
+    if (submissionId && ['pending', 'busy', 'unavailable', 'unconfigured'].includes(submissionResult)) {
+      showRecovery(true);
+    }
+  }
+} else if (session.confirmed) {
   accept(false);
 }
-submit.disabled = session.confirmed === true;
-refreshStatus();
+updateGiftFields();
+submit.disabled = !canSubmit || Boolean(session.confirmed);
+if (!submissionResult || submissionResult === 'pending') refreshStatus();
