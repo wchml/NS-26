@@ -78,7 +78,7 @@ function request(action, data = {}) {
   // Fetch sends a string body as text/plain, which avoids a CORS preflight.
   const options = payload ? { method: 'POST', body: JSON.stringify(payload) } : {};
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), action === 'status' ? 16_000 : 25_000);
+  const timeout = setTimeout(() => controller.abort(), action === 'status' ? 18_000 : 33_000);
   return fetch(registrationEndpoint, {
     ...options,
     cache: 'no-store',
@@ -99,19 +99,28 @@ async function requestOrUnavailable(action, data) {
   }
 }
 
+async function confirmPending(result, id) {
+  if (result.code !== 'pending') return result;
+  submit.textContent = 'Сохраняем в таблицу…';
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  const checked = await requestOrUnavailable('status', { id });
+  return checked.code === 'status' || canRetry(checked) ? result : checked;
+}
+
 async function submitWithRecovery(data) {
   const first = await requestOrUnavailable('submit', data);
-  if (!canRetry(first) || navigator.onLine === false) return first;
+  if (!canRetry(first) || navigator.onLine === false) return confirmPending(first, data.id);
 
   submit.textContent = 'Проверяем отправку…';
   const status = await requestOrUnavailable('status', { id: data.id });
   if (status.code === 'accepted') return status;
+  if (status.code === 'pending') return confirmPending(status, data.id);
   if (status.code !== 'status') return first;
   if (status.remaining === 0) return { code: 'full', organizer: status.organizer };
 
   // Retry only after the server reports the previous request has no saved record.
   submit.textContent = 'Повторяем отправку…';
-  return requestOrUnavailable('submit', data);
+  return confirmPending(await requestOrUnavailable('submit', data), data.id);
 }
 
 function showRecovery(visible) {
@@ -161,6 +170,7 @@ function updateGiftFields() {
 function accept(focus) {
   session = { confirmed: true, id: session.id };
   saveSession();
+  showRecovery(false);
   showPanel(confirmed, focus);
 }
 
@@ -174,6 +184,11 @@ async function refreshStatus() {
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       accept(false);
+      return;
+    }
+    if (result.code === 'pending') {
+      announce('Заявка сохраняется в Google Таблицу. Проверь отправку через минуту.');
+      showRecovery(true);
       return;
     }
     if (result.code !== 'status' || !Number.isInteger(result.remaining)
@@ -276,6 +291,9 @@ form.addEventListener('submit', async event => {
       announce('Заявка на это имя и группу уже есть. Если это ошибка, напиши организатору.');
     } else if (result.code === 'invalid') {
       announce('Проверь данные анкеты и попробуй снова.');
+    } else if (result.code === 'pending') {
+      announce('Заявка сохраняется в Google Таблицу. Проверь отправку через минуту.');
+      showRecovery(true);
     } else if (result.code === 'busy') {
       announce('Сервер занят. Через минуту проверь отправку.');
       showRecovery(true);
@@ -307,9 +325,14 @@ checkRegistration.addEventListener('click', async () => {
     if (status.code === 'accepted') {
       form.reset();
       accept(true);
-      showRecovery(false);
+    } else if (status.code === 'pending') {
+      announce('Google Таблица ещё не подтвердила запись. Проверь отправку через минуту.');
     } else if (status.code === 'status') {
       announce('Заявка ещё не сохранена. Можно отправить её снова.');
+    } else if (status.code === 'duplicate') {
+      announce('Заявка на это имя и группу уже есть. Если это ошибка, напиши организатору.');
+    } else if (status.code === 'invalid') {
+      announce('Таблица не приняла данные этой заявки. Напиши организатору.');
     } else {
       announce('Сейчас сервер недоступен. Попробуй проверить заявку позже.');
     }
