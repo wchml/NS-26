@@ -8,11 +8,11 @@
   <meta name="description" content="Новогодняя суета 2026 — студенческий обмен подарками от Экономического факультета.">
   <title>Новогодняя суета 2026</title>
   <link rel="icon" type="image/svg+xml" href="/NS-26/moroz.svg">
-  <link rel="stylesheet" href="/NS-26/style.css?v=20261207d">
-  <link rel="stylesheet" href="/NS-26/landing.css?v=20261207d">
-  <script src="/NS-26/app.js?v=20261207e" defer></script>
-  <script src="/NS-26/music.js?v=20261207d" defer></script>
-  <script src="/NS-26/navigation.js?v=20261207d" defer></script>
+  <link rel="stylesheet" href="/NS-26/style.css?v=20261207f">
+  <link rel="stylesheet" href="/NS-26/landing.css?v=20261207f">
+  <script src="/NS-26/app.js?v=20261207f" defer></script>
+  <script src="/NS-26/music.js?v=20261207f" defer></script>
+  <script src="/NS-26/navigation.js?v=20261207f" defer></script>
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
@@ -33,7 +33,7 @@
           <img class="garland" src="/NS-26/garland.svg" alt="" width="580" height="100">
           <h1 id="landing-title" tabindex="-1"><span class="hero-title">Новогодняя</span><em>суета</em><span aria-hidden="true">✦</span></h1>
           <p class="lede">Традиция нашего факультета. Расскажи Дедушке Морозу, что сделает твой декабрь теплее</p>
-          <a class="primary landing-cta" href="/NS-26/registration/?v=20261207e">Заполнить анкету</a>
+          <a class="primary landing-cta" href="/NS-26/registration/?v=20261207f">Заполнить анкету</a>
         </div>
       </section>
     </main>
@@ -137,6 +137,10 @@
           </section>
         </form>
         <p class="message" id="form-message" role="status" hidden></p>
+        <button class="text-button" id="check-registration" type="button" hidden>Проверить отправку</button>
+        <p class="fine-print" id="direct-registration" hidden>
+          <a href="https://novogodnyaya-sueta.resourcefuldoor4.chatgpt.site/registration" target="_blank" rel="noopener noreferrer">Открыть анкету напрямую</a>
+        </p>
       </section>
 
       <section class="card outcome" id="confirmed" aria-labelledby="confirmed-title" hidden>
@@ -160,7 +164,7 @@
       <a id="organizer-link" href="https://t.me/kimchik_y" target="_blank" rel="noopener noreferrer">@kimchik_y</a>
     </footer>
     <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Фоновая музыка" aria-pressed="false" hidden>♫ Звук</button>
-    <audio id="background-audio" src="/NS-26/winter-background.mp3" preload="auto" loop hidden></audio>
+    <audio id="background-audio" src="/NS-26/winter-recording.mp3" preload="metadata" loop hidden></audio>
   </div>
 </body>
 </html>

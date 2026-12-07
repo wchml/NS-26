@@ -11,12 +11,16 @@ const letterTab = document.querySelector('#letter-tab');
 const fields = document.querySelector('#gift-fields');
 const submit = document.querySelector('#submit');
 const message = document.querySelector('#form-message');
+const checkRegistration = document.querySelector('#check-registration');
+const directRegistration = document.querySelector('#direct-registration');
 const organizerLink = document.querySelector('#organizer-link');
 const googleScript = window.google?.script?.run;
+const registrationEndpoint = '/api/registration';
 const storageKey = 'novogodnyaya-sueta';
 let session = readSession();
 let submitting = false;
 let refreshing = false;
+let checking = false;
 let canSubmit = true;
 
 function readSession() {
@@ -70,14 +74,12 @@ function request(action, data = {}) {
       googleScript.withSuccessHandler(resolve).withFailureHandler(reject).siteRequest(action, data);
     });
   }
-  const options = action === 'status' ? { headers: data.id ? { 'X-Registration-Id': data.id } : {} } : {
-    method: 'POST',
-    headers: {'Content-Type': 'text/plain;charset=UTF-8'},
-    body: JSON.stringify(data)
-  };
+  const payload = action === 'status' ? (data.id ? { action, id: data.id } : null) : data;
+  // Fetch sends a string body as text/plain, which avoids a CORS preflight.
+  const options = payload ? { method: 'POST', body: JSON.stringify(payload) } : {};
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), action === 'status' ? 8_000 : 24_000);
-  return fetch('/api/registration', {
+  const timeout = setTimeout(() => controller.abort(), action === 'status' ? 16_000 : 25_000);
+  return fetch(registrationEndpoint, {
     ...options,
     cache: 'no-store',
     credentials: 'omit',
@@ -89,31 +91,33 @@ function canRetry(result) {
   return result.code === 'busy' || result.code === 'unavailable';
 }
 
-async function submitOnce(data) {
+async function requestOrUnavailable(action, data) {
   try {
-    return await request('submit', data) || { code: 'unavailable' };
+    return await request(action, data) || { code: 'unavailable' };
   } catch {
     return { code: 'unavailable' };
   }
 }
 
 async function submitWithRecovery(data) {
-  const first = await submitOnce(data);
+  const first = await requestOrUnavailable('submit', data);
   if (!canRetry(first) || navigator.onLine === false) return first;
 
   submit.textContent = 'Проверяем отправку…';
-  // The same ID lets the server acknowledge a saved application without adding it twice.
-  await new Promise(resolve => setTimeout(resolve, 750));
-  const second = await submitOnce(data);
-  if (!canRetry(second)) return second;
+  const status = await requestOrUnavailable('status', { id: data.id });
+  if (status.code === 'accepted') return status;
+  if (status.code !== 'status') return first;
+  if (status.remaining === 0) return { code: 'full', organizer: status.organizer };
 
-  try {
-    const status = await request('status', { id: data.id });
-    if (status?.code === 'accepted') return status;
-  } catch {
-    // The form stays filled so the participant can try again.
-  }
-  return second;
+  // Retry only after the server reports the previous request has no saved record.
+  submit.textContent = 'Повторяем отправку…';
+  return requestOrUnavailable('submit', data);
+}
+
+function showRecovery(visible) {
+  checkRegistration.hidden = !visible;
+  const directLink = directRegistration.querySelector('a');
+  directRegistration.hidden = !visible || Boolean(googleScript) || directLink.origin === location.origin;
 }
 
 function profileValid() {
@@ -161,12 +165,12 @@ function accept(focus) {
 }
 
 async function refreshStatus() {
-  if (layout.hidden || refreshing || submitting) return;
+  if (layout.hidden || refreshing || submitting || checking) return;
   refreshing = true;
   const sessionAtLookup = session;
   try {
     const result = await request('status', { id: session.id || '' });
-    if (submitting || session !== sessionAtLookup) return;
+    if (submitting || checking || session !== sessionAtLookup) return;
     showOrganizer(result.organizer);
     if (result.code === 'accepted') {
       accept(false);
@@ -185,7 +189,7 @@ async function refreshStatus() {
     else if (!closed.hidden) showPanel(registration, false);
   } catch {
     // The server can still check availability when the form is submitted.
-    if (!submitting && session === sessionAtLookup && !session.confirmed && !canSubmit) {
+    if (!submitting && !checking && session === sessionAtLookup && !session.confirmed && !canSubmit) {
       canSubmit = true;
       submit.disabled = false;
       showPanel(registration, false);
@@ -221,7 +225,7 @@ profile.addEventListener('keydown', event => {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (submitting || !canSubmit) return;
+  if (submitting || checking || !canSubmit) return;
   const invalid = profileValid();
   if (invalid) {
     showStep(profile, false);
@@ -257,6 +261,7 @@ form.addEventListener('submit', async event => {
   submit.disabled = true;
   submit.textContent = 'Отправляем…';
   announce();
+  showRecovery(false);
 
   try {
     const result = await submitWithRecovery(data);
@@ -272,16 +277,46 @@ form.addEventListener('submit', async event => {
     } else if (result.code === 'invalid') {
       announce('Проверь данные анкеты и попробуй снова.');
     } else if (result.code === 'busy') {
-      announce('Сервер занят. Попробуй отправить анкету ещё раз через минуту.');
+      announce('Сервер занят. Через минуту проверь отправку.');
+      showRecovery(true);
     } else {
       throw new Error('registration unavailable');
     }
   } catch {
-    announce('Не удалось подтвердить отправку. Попробуй ещё раз. Если ошибка повторится, напиши организатору.');
+    announce(navigator.onLine === false
+      ? 'Нет подключения к интернету. Проверь отправку, когда связь вернётся.'
+      : 'Сервер не подтвердил отправку. Проверь заявку или попробуй отправить ещё раз.');
+    showRecovery(true);
   } finally {
     submitting = false;
     submit.disabled = !canSubmit || Boolean(session.confirmed);
     submit.textContent = 'Отправить анкету';
+  }
+});
+
+checkRegistration.addEventListener('click', async () => {
+  if (submitting || checking || !session.id) return;
+  checking = true;
+  checkRegistration.disabled = true;
+  submit.disabled = true;
+  announce('Проверяем заявку…');
+
+  try {
+    const status = await requestOrUnavailable('status', { id: session.id });
+    showOrganizer(status.organizer);
+    if (status.code === 'accepted') {
+      form.reset();
+      accept(true);
+      showRecovery(false);
+    } else if (status.code === 'status') {
+      announce('Заявка ещё не сохранена. Можно отправить её снова.');
+    } else {
+      announce('Сейчас сервер недоступен. Попробуй проверить заявку позже.');
+    }
+  } finally {
+    checking = false;
+    checkRegistration.disabled = false;
+    submit.disabled = !canSubmit || Boolean(session.confirmed);
   }
 });
 
